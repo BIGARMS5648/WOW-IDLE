@@ -143,7 +143,7 @@ ns.C = {
     OFFLINE_CAP_MIN = 480,
 
     -- 전투 좌표 (0 = 화면 왼쪽 끝, 100 = 오른쪽 끝)
-    HERO_X = 24,
+    HERO_X = 30,
     SPAWN_X = 112,
     MELEE_RANGE = 11,
     RANGED_RANGE = 62,

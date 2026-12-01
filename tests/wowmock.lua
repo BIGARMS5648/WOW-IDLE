@@ -232,13 +232,18 @@ local newObject
 
 function impl:CreateTexture(name, layer, template, sublevel)
     assert(layer == nil or type(layer) == "string", "CreateTexture layer")
-    return newObject("Texture", name, self)
+    assert(sublevel == nil or (type(sublevel) == "number" and sublevel >= -8 and sublevel <= 7), "CreateTexture sublevel")
+    local t = newObject("Texture", name, self)
+    t.__layer, t.__sub = layer or "ARTWORK", sublevel or 0
+    return t
 end
 function impl:CreateMaskTexture() return newObject("Texture", nil, self) end
 function impl:CreateFontString(name, layer, template)
     assert(layer == nil or type(layer) == "string", "CreateFontString layer")
     assert(template == nil or type(template) == "string", "CreateFontString template")
-    return newObject("FontString", name, self)
+    local t = newObject("FontString", name, self)
+    t.__layer, t.__sub = layer or "ARTWORK", 0
+    return t
 end
 function impl:CreateAnimationGroup() return newObject("AnimationGroup", nil, self) end
 function impl:CreateAnimation(kind)
@@ -249,7 +254,7 @@ end
 
 -- ModelScene
 function impl:CreateActor(name, template)
-    assert(template == nil, "actor templates are not available in the mock")
+    assert(template == nil or template == "ModelSceneActorTemplate", "unknown actor template")
     local a = newObject("Actor", name, self)
     self.__actors = self.__actors or {}
     table.insert(self.__actors, a)
@@ -324,6 +329,63 @@ function impl:AddLine(text) assert(type(text) == "string" or type(text) == "numb
 function impl:AddDoubleLine(a, b) assert(a ~= nil and b ~= nil, "AddDoubleLine") end
 function impl:ClearLines() end
 
+
+-- ---------------------------------------------------------------- 배치 미리보기용 기록 (tests/render.lua)
+local oldSetPoint = impl.SetPoint
+function impl:SetPoint(point, ...)
+    oldSetPoint(self, point, ...)
+    local n = select("#", ...)
+    local a1, a2, a3, a4 = ...
+    local relTo, relPoint, x, y
+    if n > 0 then
+        if type(a1) == "number" then
+            x, y = a1, a2
+        else
+            relTo = a1
+            if type(a2) == "string" then
+                relPoint, x, y = a2, a3, a4
+            else
+                x, y = a2, a3
+            end
+        end
+    end
+    self.__pts = self.__pts or {}
+    self.__pts[point] = { relTo = relTo, relPoint = relPoint or point, x = x or 0, y = y or 0 }
+end
+function impl:ClearAllPoints() self.__points = 0; self.__pts = {}; self.__all = nil end
+function impl:SetAllPoints(target) self.__points = 2; self.__pts = {}; self.__all = target or true end
+function impl:SetColorTexture(r, g, b, a)
+    assert(type(r) == "number" and type(g) == "number" and type(b) == "number", "SetColorTexture rgb")
+    self.__color = { r, g, b, a or 1 }
+    self.__texture = nil
+    self.__grad = nil
+end
+function impl:SetVertexColor(r, g, b, a)
+    assert(type(r) == "number" and type(g) == "number" and type(b) == "number", "SetVertexColor rgb")
+    self.__vertex = { r, g, b, a or 1 }
+end
+function impl:SetTextColor(r, g, b, a)
+    assert(type(r) == "number" and type(g) == "number" and type(b) == "number", "SetTextColor rgb")
+    self.__textColor = { r, g, b, a or 1 }
+end
+function impl:SetGradient(orientation, c1, c2)
+    assert(type(orientation) == "string", "SetGradient orientation")
+    assert(type(c1) == "table" and type(c2) == "table", "SetGradient expects ColorMixin objects")
+    self.__grad = { c1, c2 }
+end
+function impl:SetFont(path, size, flags)
+    assert(type(path) == "string", "SetFont: path")
+    assert(type(size) == "number", "SetFont: size")
+    self.__fontSize = size
+    self.__fontFlags = flags
+    return true
+end
+function impl:SetJustifyH(j) assert(j == "LEFT" or j == "CENTER" or j == "RIGHT", "SetJustifyH"); self.__justify = j end
+function impl:SetWordWrap(v) self.__wrap = v end
+function impl:SetClipsChildren(v) self.__clips = v end
+function impl:SetScale(v) assert(type(v) == "number" and v > 0, "SetScale"); self.__scale = v end
+function impl:SetDesaturated(v) self.__desat = v end
+
 local function noop() end
 
 newObject = function(objType, name, parent, template)
@@ -358,6 +420,7 @@ newObject = function(objType, name, parent, template)
         table.insert(parent.__children, o)
     end
     M.objects[#M.objects + 1] = o
+    o.__order = #M.objects
     if name then _G[name] = o end
     return o
 end

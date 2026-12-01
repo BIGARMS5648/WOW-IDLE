@@ -256,7 +256,7 @@ local function buildSceneHUD(main)
 
     -- 왼쪽: 방치 보상
     hud.afk = UI.IconButton(ov, 34, function() UI.ShowOffline() end)
-    hud.afk:SetPoint("LEFT", 6, 12)
+    hud.afk:SetPoint("TOPLEFT", 6, -42)
     hud.afk:SetIconTexture(I .. "INV_Misc_Bag_10")
     hud.afk:SetQuality(6)
     hud.afkText = UI.Text(ov, 10, "OUTLINE", "OVERLAY", UI.C.gold)
@@ -274,7 +274,7 @@ local function buildSceneHUD(main)
         s.speed = s.speed % maxSpeed + 1
         UI.Mark("stage")
     end, "flat")
-    hud.speed:SetPoint("RIGHT", -6, 14)
+    hud.speed:SetPoint("TOPRIGHT", -6, -52)
     hud.speed.tip = function(tip)
         UI.TipTitle(tip, "전투 배속")
         UI.TipLine(tip, string.format("x2: 스테이지 %d, x3: 스테이지 %d 도달 시 해금", C.SPEED_UNLOCK[2], C.SPEED_UNLOCK[3]))
@@ -709,7 +709,18 @@ local function buildMain()
         ns:Sound(SOUNDKIT.IG_MAINMENU_OPEN)
         UI.MarkAll()
         flush()
-        if ns.db.pending then UI.ShowGearPopup() end
+        if ns.db.pending then
+            UI.ShowGearPopup()
+        elseif not UI.greeted then
+            -- 접속 후 처음 열 때: 쌓인 방치 보상 또는 첫 안내
+            local _, minutes = ns.Offline:Pending()
+            if minutes >= 5 then
+                UI.ShowOffline()
+            elseif ns.db.stats.chestOpened == 0 then
+                UI.Toast("아래의 보물 상자를 눌러 첫 장비를 얻어 보세요!")
+            end
+        end
+        UI.greeted = true
     end)
     main:SetScript("OnHide", function()
         ns:Sound(SOUNDKIT.IG_MAINMENU_CLOSE)

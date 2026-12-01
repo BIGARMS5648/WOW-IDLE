@@ -97,8 +97,6 @@ local function refresh(f)
         end
     end
     f.name:SetText(specName or class.name)
-    local rankName = hero.rank > 0 and D.RANKS[hero.rank].name or "초보 모험가"
-    if D.RANKS[hero.rank] and D.RANKS[hero.rank].choose then rankName = class.name end
     f.rank:SetText(string.format("Lv.%d · 전직 %d단계", hero.level, hero.rank))
     f.power:SetText("전투력 |cffffd100" .. U.Num(s.power) .. "|r")
 

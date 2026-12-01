@@ -57,7 +57,7 @@ local function refresh(f)
         row.icon:SetDim(not unlocked)
         if unlocked then
             row.name:SetText(def.name .. "  |cffffd100" .. (best + 1) .. "단계|r")
-            row.sub:SetText("보상: " .. def.reward .. " · 보스 " .. def.boss.name)
+            row.sub:SetText("보상: " .. def.reward)
             row.info:SetText("입장권 " .. tickets .. "/" .. D.DUNGEON_TICKETS)
             row.go:SetOn(tickets > 0)
             row.sweep:SetOn(tickets > 0 and best > 0)
@@ -110,6 +110,7 @@ UI.RegisterPanel({
             row.go.onClick = function() enterResult(ns.Challenge:EnterDungeon(def.key)) end
             row.go.tip = function(tip)
                 UI.TipTitle(tip, def.name .. " " .. (ns.Challenge:DungeonBest(def.key) + 1) .. "단계")
+                UI.TipLine(tip, "보스: " .. def.boss.name)
                 UI.TipLine(tip, "돌파 보상: " .. ns:RewardText(ns.Challenge:DungeonReward(def.key, ns.Challenge:DungeonBest(def.key) + 1)))
                 UI.TipLine(tip, "실패하면 입장권이 소모되지 않습니다.", 0.6, 0.6, 0.6)
             end

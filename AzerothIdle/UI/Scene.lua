@@ -40,6 +40,14 @@ local GROUND_FX = {
     [166292] = true, [167120] = true, [166464] = true,
 }
 
+-- 블리자드 UI 와 같은 방식으로 액터를 만든다 (이름 없음 + 기본 액터 템플릿).
+-- 템플릿을 쓸 수 없는 환경이면 템플릿 없이 만든다.
+local function createActor(ms)
+    local ok, actor = pcall(ms.CreateActor, ms, nil, "ModelSceneActorTemplate")
+    if ok and actor then return actor end
+    return ms:CreateActor()
+end
+
 -- ---------------------------------------------------------------- 좌표
 function Scene:LaneToWorld(x)
     return (x - 50) / 50 * self.halfW * self.ySign
@@ -125,7 +133,7 @@ end
 function Scene:NewVis()
     local vis = table.remove(self.visPool)
     if not vis then
-        vis = { actor = self.ms:CreateActor() }
+        vis = { actor = createActor(self.ms) }
         vis.bar = makeBar(self.overlay, 40, 5)
         vis.shadow = self.frame:CreateTexture(nil, "BACKGROUND", nil, 2)
         vis.shadow:SetTexture(CIRCLE)
@@ -187,6 +195,16 @@ local function tryFinishLoad(vis, dt)
         return
     end
     local x1, y1, z1, x2, y2, z2 = actor:GetActiveBoundingBox()
+    if type(x1) == "table" and type(y1) == "table" then
+        -- 벡터 객체 두 개(아래/위 꼭짓점)로 돌려주는 경우
+        local lo, hi = x1, y1
+        x1, y1, z1 = lo.x, lo.y, lo.z
+        x2, y2, z2 = hi.x, hi.y, hi.z
+    end
+    if type(z1) ~= "number" or type(z2) ~= "number" or type(x1) ~= "number" or type(x2) ~= "number"
+        or type(y1) ~= "number" or type(y2) ~= "number" then
+        z1, z2 = nil, nil
+    end
     local scale
     if z2 and z1 and (z2 - z1) > 0.01 then
         local height = z2 - z1
@@ -236,7 +254,7 @@ end
 function Scene:NewFx(fileID)
     local fx = table.remove(self.fxPool)
     if not fx then
-        fx = { actor = self.ms:CreateActor() }
+        fx = { actor = createActor(self.ms) }
     end
     local ok = fx.actor:SetModelByFileID(fileID)
     if ok == false then
@@ -516,6 +534,10 @@ function Scene:Clear()
         self:FreeVis(self.petVis[i])
         self.petVis[i] = nil
     end
+    if self.mountVis then
+        self:FreeVis(self.mountVis)
+        self.mountVis = nil
+    end
     self:ClearFx()
     for i = #self.texts, 1, -1 do
         self.texts[i].fs:Hide()
@@ -556,11 +578,28 @@ function Scene:RebuildPets()
     for i, pet in ipairs(Battle.pets) do
         local vis = self:NewVis()
         vis.pet = pet
-        vis.laneX = C.HERO_X - 5.5 - (i - 1) * 3.6
-        vis.depth = (i % 2 == 0) and 0.75 or -0.65
+        -- 영웅 뒤에 두 줄(앞/뒤)로 선다
+        vis.laneX = C.HERO_X - 7.5 - math.floor((i - 1) / 2) * 6.5
+        vis.depth = (i % 2 == 1) and 0.85 or -0.85
         self:SetModel(vis, "creature", pet.def.d, pet.def.h, 1)
         self.petVis[i] = vis
     end
+end
+
+-- 장착한 탈것은 영웅 뒤편에 서 있다가 이동할 때 함께 달린다
+function Scene:RebuildMount()
+    if self.mountVis then
+        self:FreeVis(self.mountVis)
+        self.mountVis = nil
+    end
+    local id = ns.db.mount.slots[1]
+    local def = id and D.MOUNT_BY_ID[id]
+    if not def or not ns.db.mount.owned[id] then return end
+    local vis = self:NewVis()
+    vis.laneX = C.HERO_X - 3
+    vis.depth = -1.7
+    self:SetModel(vis, "creature", def.d, 2.3, 1)
+    self.mountVis = vis
 end
 
 function Scene:Sync()
@@ -576,6 +615,7 @@ function Scene:Sync()
     hv.alpha = 1
     self:SetModel(hv, "player", nil, 2.0, 1)
     self:RebuildPets()
+    self:RebuildMount()
     self.bossUnit = nil
     for _, e in ipairs(Battle.enemies) do
         if e.alive then self:AddEnemy(e) end
@@ -604,6 +644,7 @@ function Scene:Update(dt)
             if self.calibrated then
                 self.heroVis.actor:SetYaw(self:FacingYaw(1))
                 for _, vis in ipairs(self.petVis) do vis.actor:SetYaw(self:FacingYaw(1)) end
+                if self.mountVis then self.mountVis.actor:SetYaw(self:FacingYaw(1)) end
                 for _, vis in pairs(self.enemyVis) do vis.actor:SetYaw(self:FacingYaw(-1)) end
             end
         end
@@ -634,9 +675,12 @@ function Scene:Update(dt)
     self.heroBar:ClearAllPoints()
     self.heroBar:SetPoint("CENTER", self.frame, "BOTTOMLEFT", hv.sx or 0, (hv.topY or 0))
 
-    -- 동료
+    -- 동료 / 탈것
     for _, vis in ipairs(self.petVis) do
         updateUnitVis(self, vis, sdt, traveling and ANIM.Run or ANIM.Stand)
+    end
+    if self.mountVis then
+        updateUnitVis(self, self.mountVis, sdt, traveling and ANIM.Run or ANIM.Stand)
     end
 
     -- 적
@@ -744,6 +788,7 @@ end)
 ns:On("B_LOADOUT", function()
     if not Scene:Active() then return end
     Scene:RebuildPets()
+    Scene:RebuildMount()
 end)
 
 ns:On("B_HERO_ATTACK", function(target, ranged, extra)

@@ -72,7 +72,7 @@ D.RESEARCH = {
     { key = "cooking", name = "요리", icon = I .. "INV_Misc_Food_15", stat = "offline", val = 5, max = 20 },
     { key = "fishing", name = "낚시", icon = I .. "Trade_Fishing", stat = "keydrop", val = 4, max = 20 },
     { key = "mining", name = "채광", icon = I .. "Trade_Mining", special = "pick", max = 20,
-      desc = "곡괭이 최대 보유량 +2, 회복 속도 +4%" },
+      desc = "곡괭이 보유 +2, 회복 +4%" },
 }
 for i, r in ipairs(D.RESEARCH) do r.index = i end
 

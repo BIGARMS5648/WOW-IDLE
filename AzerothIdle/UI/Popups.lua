@@ -151,7 +151,7 @@ function UI.ShowGearPopup()
         f.equip:SetPoint("BOTTOMRIGHT", -10, 10)
     end, -150)
     local old = ns.db.gear[item.s]
-    fillCard(f.old, old, item)
+    fillCard(f.old, old)
     fillCard(f.new, item, old)
     local cur = ns.stats.power
     local new = ns.Gear:PowerWith(item)
@@ -232,7 +232,7 @@ function UI.ShowChestUpgrade()
         h3:SetPoint("TOPLEFT", 250, -56); h3:SetText("다음 레벨")
         f.rows = {}
         for q = 1, 10 do
-            local y = -70 - (q - 1) * 17
+            local y = -73 - (q - 1) * 17
             local name = UI.Text(f, 11, "", "OVERLAY")
             name:SetPoint("TOPLEFT", 30, y)
             name:SetText(D.QText(q))

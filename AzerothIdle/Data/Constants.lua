@@ -124,10 +124,11 @@ ns.C = {
     ITEM_BASE = { atk = 5, hp = 42, def = 3 },
 
     -- 몬스터: 스테이지 s 의 권장 레벨 = 1 + (s-1) * STAGE_LEVEL
-    STAGE_LEVEL = 0.72,
-    MOB_BASE = { atk = 9, hp = 150, def = 6 },
-    MOB_EXTRA = 1.010,             -- 스테이지당 추가 성장 (장비 등급/수집 요소 요구치)
-    BOSS_HP = 9, BOSS_ATK = 1.7,
+    STAGE_LEVEL = 1.0,
+    MOB_BASE = { atk = 22, hp = 260, def = 6 },
+    MOB_EXTRA_HP = 1.022,          -- 스테이지당 추가 성장 (장비 등급/수집 요소 요구치)
+    MOB_EXTRA_ATK = 1.012,
+    BOSS_HP = 14, BOSS_ATK = 2.4,
     BOSS_TIME = 30,                -- 보스 제한 시간(초)
     WAVES_PER_STAGE = 3,
     STAGES_PER_ZONE = 10,

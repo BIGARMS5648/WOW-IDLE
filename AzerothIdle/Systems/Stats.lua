@@ -13,7 +13,7 @@ function F.G(level)
 end
 
 function F.XPNeed(level)
-    return floor((6 + 0.8 * level + 0.02 * level * level) * 10 * 1.05 ^ level)
+    return floor((8 + 1.2 * level + 0.06 * level * level) * 10 * 1.05 ^ level)
 end
 
 function F.SellXP(level, q)
@@ -28,13 +28,11 @@ function F.StageLevel(s)
     return 1 + (s - 1) * C.STAGE_LEVEL
 end
 
-function F.MobPower(s)
-    return C.GROWTH ^ (F.StageLevel(s) - 1) * C.MOB_EXTRA ^ (s - 1)
-end
-
 function F.MobStats(s, boss)
-    local p = F.MobPower(s)
-    local hp, atk, def = C.MOB_BASE.hp * p, C.MOB_BASE.atk * p, C.MOB_BASE.def * p
+    local p = C.GROWTH ^ (F.StageLevel(s) - 1)
+    local hp = C.MOB_BASE.hp * p * C.MOB_EXTRA_HP ^ (s - 1)
+    local atk = C.MOB_BASE.atk * p * C.MOB_EXTRA_ATK ^ (s - 1)
+    local def = C.MOB_BASE.def * p * C.MOB_EXTRA_ATK ^ (s - 1)
     if boss then
         hp = hp * C.BOSS_HP
         atk = atk * C.BOSS_ATK
@@ -47,7 +45,7 @@ function F.KillGold(s)
 end
 
 function F.KillXP(s)
-    return 1.2 * 1.05 ^ F.StageLevel(s)
+    return 0.4 * 1.05 ^ F.StageLevel(s)
 end
 
 -- 피해 감소: 공격자의 공격력 대비 방어력
@@ -85,7 +83,7 @@ end
 
 -- 상자 레벨 c -> c+1 강화 비용/시간
 function F.ChestCost(c)
-    return floor(1500 * 1.05 ^ (5 + 5 * c))
+    return floor(4000 * 1.5 ^ (c - 1))
 end
 
 function F.ChestTime(c)

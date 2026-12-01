@@ -72,8 +72,14 @@ function Stage:Farm()
             end
         end,
         onLose = function()
+            -- 사냥 중 쓰러지면 한 스테이지 물러나 힘을 기른다
             Stage.wavesCleared = 0
-            Stage.bossCooldown = 4
+            Stage.bossCooldown = 20
+            if db.stage.cur > 1 then
+                db.stage.cur = db.stage.cur - 1
+                ns:Fire("TOAST", "영웅이 쓰러져 이전 스테이지로 물러납니다.")
+                ns:Fire("STAGE_CHANGED", db.stage.cur)
+            end
         end,
     })
     ns:Fire("STAGE_PROGRESS")

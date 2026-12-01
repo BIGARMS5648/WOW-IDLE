@@ -2,48 +2,47 @@
 local _, ns = ...
 local D = ns.Data
 
-local I = "Interface\\Icons\\"
-local LS = "Interface\\Glues\\LoadingScreens\\"
 
 -- ---------------------------------------------------------------- 직업
+-- sprite: 전투 화면의 영웅 그림, missile: 원거리 기본 공격의 투사체 효과
 D.CLASSES = {
-    adventurer = { name = "모험가", icon = I .. "INV_Sword_04", ranged = false, bonus = {} },
+    adventurer = { name = "모험가", icon = "por_hero_adventurer", sprite = "hero_adventurer", ranged = false, bonus = {} },
     warrior = {
-        name = "전사", icon = I .. "Ability_Warrior_DefensiveStance", ranged = false,
+        name = "전사", icon = "por_hero_warrior", sprite = "hero_warrior", ranged = false,
         desc = "튼튼한 근접 직업. 생명력과 방어력이 높고 반격에 능합니다.",
         bonus = { hpp = 20, defp = 20, counter = 10 },
-        skill = { id = "class", name = "필사의 일격", icon = I .. "Ability_Warrior_Savageblow", kind = "single", coef = 320, cd = 5, stun = 0.5,
-                  fx = { impact = 165798 }, desc = "적을 강하게 베어 잠시 기절시킵니다." },
+        skill = { id = "class", name = "필사의 일격", icon = "S_Sword06", kind = "single", coef = 320, cd = 5, stun = 0.5,
+                  fx = { impact = "hit", k = 1.5 }, desc = "적을 강하게 베어 잠시 기절시킵니다." },
         specs = {
-            { key = "arms", name = "무기 전사", icon = I .. "Ability_Rogue_Eviscerate",
+            { key = "arms", name = "무기 전사", icon = "S_Sword03",
               desc = "연타와 치명타 피해에 특화", bonus = { atkp = 25, combo = 15, critdmg = 30 } },
-            { key = "prot", name = "방어 전사", icon = I .. "INV_Shield_06",
+            { key = "prot", name = "방어 전사", icon = "E_Metal04",
               desc = "생명력, 반격, 기절에 특화", bonus = { hpp = 35, counter = 20, stun = 8 } },
         },
     },
     hunter = {
-        name = "사냥꾼", icon = I .. "INV_Weapon_Bow_07", ranged = true, missile = 166598,
+        name = "사냥꾼", icon = "por_hero_hunter", sprite = "hero_hunter", ranged = true, missile = "arrow",
         desc = "원거리 직업. 공격 속도가 빠르고 연타와 회피가 뛰어납니다.",
         bonus = { aspd = 15, combo = 10, dodge = 8 },
-        skill = { id = "class", name = "조준 사격", icon = I .. "Ability_Hunter_AimedShot", kind = "single", coef = 360, cd = 5,
-                  fx = { missile = 166598, impact = 165559 }, desc = "정확히 조준해 큰 피해를 줍니다." },
+        skill = { id = "class", name = "조준 사격", icon = "S_Bow09", kind = "single", coef = 360, cd = 5,
+                  fx = { missile = "arrow", impact = "hit", k = 1.4 }, desc = "정확히 조준해 큰 피해를 줍니다." },
         specs = {
-            { key = "mm", name = "사격 사냥꾼", icon = I .. "Ability_Marksmanship",
+            { key = "mm", name = "사격 사냥꾼", icon = "S_Bow06",
               desc = "치명타와 일반 공격에 특화", bonus = { crit = 10, critdmg = 50, basic = 30 } },
-            { key = "bm", name = "야수 사냥꾼", icon = I .. "Ability_Hunter_BeastTaming",
+            { key = "bm", name = "야수 사냥꾼", icon = "spr_dog_dane",
               desc = "동료 피해와 공격 속도에 특화", bonus = { pet = 80, aspd = 15, atkp = 10 } },
         },
     },
     mage = {
-        name = "마법사", icon = I .. "INV_Staff_13", ranged = true, missile = 166135,
+        name = "마법사", icon = "por_hero_mage", sprite = "hero_mage", ranged = true, missile = "orb",
         desc = "원거리 직업. 주문 피해와 치명타가 강력합니다.",
         bonus = { skill = 30, crit = 8, atkp = 10 },
-        skill = { id = "class", name = "신비한 작렬", icon = I .. "Spell_Arcane_Blast", kind = "single", coef = 400, cd = 5,
-                  fx = { missile = 165569, impact = 165578 }, desc = "비전 에너지를 폭발시킵니다." },
+        skill = { id = "class", name = "신비한 작렬", icon = "S_Magic08", kind = "single", coef = 400, cd = 5,
+                  fx = { missile = "orb", impact = "arcane", k = 1.2 }, desc = "비전 에너지를 폭발시킵니다." },
         specs = {
-            { key = "fire", name = "화염 마법사", icon = I .. "Spell_Fire_FireBolt02",
+            { key = "fire", name = "화염 마법사", icon = "S_Fire03",
               desc = "주문 피해와 치명타 피해에 특화", bonus = { skill = 50, critdmg = 40, crit = 5 } },
-            { key = "frost", name = "냉기 마법사", icon = I .. "Spell_Frost_FrostBolt02",
+            { key = "frost", name = "냉기 마법사", icon = "S_Ice02",
               desc = "기절과 생존력에 특화", bonus = { stun = 10, skill = 30, hpp = 20 } },
         },
     },
@@ -62,16 +61,16 @@ D.RANKS = {
 
 -- ---------------------------------------------------------------- 전문 기술 (연구)
 D.RESEARCH = {
-    { key = "blacksmith", name = "대장기술", icon = I .. "Trade_BlackSmithing", stat = "atkp", val = 4, max = 25 },
-    { key = "leather", name = "가죽세공", icon = I .. "Trade_LeatherWorking", stat = "hpp", val = 4, max = 25 },
-    { key = "tailor", name = "재봉술", icon = I .. "Trade_Tailoring", stat = "defp", val = 4, max = 25 },
-    { key = "enchant", name = "마법부여", icon = I .. "Trade_Engraving", stat = "critdmg", val = 4, max = 25 },
-    { key = "engineer", name = "기계공학", icon = I .. "Trade_Engineering", stat = "skill", val = 4, max = 25 },
-    { key = "alchemy", name = "연금술", icon = I .. "Trade_Alchemy", stat = "regen", val = 0.1, max = 20 },
-    { key = "herb", name = "약초채집", icon = I .. "Trade_Herbalism", stat = "gold", val = 5, max = 20 },
-    { key = "cooking", name = "요리", icon = I .. "INV_Misc_Food_15", stat = "offline", val = 5, max = 20 },
-    { key = "fishing", name = "낚시", icon = I .. "Trade_Fishing", stat = "keydrop", val = 4, max = 20 },
-    { key = "mining", name = "채광", icon = I .. "Trade_Mining", special = "pick", max = 20,
+    { key = "blacksmith", name = "대장기술", icon = "W_Mace001", stat = "atkp", val = 4, max = 25 },
+    { key = "leather", name = "가죽세공", icon = "I_WolfFur", stat = "hpp", val = 4, max = 25 },
+    { key = "tailor", name = "재봉술", icon = "I_Fabric", stat = "defp", val = 4, max = 25 },
+    { key = "enchant", name = "마법부여", icon = "I_Crystal02", stat = "critdmg", val = 4, max = 25 },
+    { key = "engineer", name = "기계공학", icon = "I_Cannon01", stat = "skill", val = 4, max = 25 },
+    { key = "alchemy", name = "연금술", icon = "P_Green01", stat = "regen", val = 0.1, max = 20 },
+    { key = "herb", name = "약초채집", icon = "I_Leaf", stat = "gold", val = 5, max = 20 },
+    { key = "cooking", name = "요리", icon = "I_C_Meat", stat = "offline", val = 5, max = 20 },
+    { key = "fishing", name = "낚시", icon = "I_C_Fish", stat = "keydrop", val = 4, max = 20 },
+    { key = "mining", name = "채광", icon = "I_Rock03", special = "pick", max = 20,
       desc = "곡괭이 보유 +2, 회복 +4%" },
 }
 for i, r in ipairs(D.RESEARCH) do r.index = i end
@@ -86,21 +85,16 @@ end
 -- ---------------------------------------------------------------- 던전
 -- unlock: 해금 스테이지, 입장권은 하루 2장
 D.DUNGEONS = {
-    { key = "deadmines", name = "죽음의 폐광", icon = I .. "INV_Misc_Coin_02", reward = "골드",
-      unlock = 8, boss = { name = "에드윈 밴클리프", d = 2029, h = 2.8 }, art = LS .. "LoadScreenDeadmines",
-      sky = { 0.10, 0.08, 0.06, 0.34, 0.24, 0.16 }, ground = { 0.30, 0.22, 0.14, 0.12, 0.08, 0.05 } },
-    { key = "brd", name = "검은바위 나락", icon = I .. "INV_Misc_Key_04", reward = "열쇠 · 가속권",
-      unlock = 15, boss = { name = "제왕 다그란 타우릿산", d = 8807, h = 2.4 }, art = LS .. "LoadScreenBlackrockDepths",
-      sky = { 0.10, 0.04, 0.03, 0.50, 0.18, 0.06 }, ground = { 0.26, 0.14, 0.10, 0.10, 0.05, 0.04 } },
-    { key = "scholo", name = "스칼로맨스", icon = I .. "INV_Scroll_03", reward = "주문서 · 보석",
-      unlock = 25, boss = { name = "암흑스승 간들링", d = 11070, h = 2.4 }, art = LS .. "LoadScreenScholomance",
-      sky = { 0.06, 0.10, 0.08, 0.20, 0.34, 0.26 }, ground = { 0.16, 0.22, 0.18, 0.05, 0.08, 0.06 } },
-    { key = "zf", name = "줄파락", icon = I .. "INV_Scroll_05", reward = "동료 계약서 · 고삐",
-      unlock = 35, boss = { name = "족장 우코르즈 샌드스칼프", d = 6439, h = 2.6 }, art = LS .. "LoadScreenZulFarrak",
-      sky = { 0.42, 0.66, 0.92, 0.98, 0.90, 0.68 }, ground = { 0.86, 0.72, 0.42, 0.56, 0.42, 0.22 } },
-    { key = "strat", name = "스트라솔름", icon = I .. "INV_Misc_Gem_Sapphire_02", reward = "유물 조각",
-      unlock = 50, boss = { name = "남작 리븐데어", d = 10729, h = 3.2 }, art = LS .. "LoadScreenStrathome",
-      sky = { 0.30, 0.20, 0.12, 0.62, 0.42, 0.22 }, ground = { 0.34, 0.26, 0.14, 0.16, 0.12, 0.07 } },
+    { key = "deadmines", name = "죽음의 폐광", icon = "I_GoldBar", reward = "골드",
+      unlock = 8, boss = { name = "에드윈 밴클리프", s = "samurai", k = 1.3 }, bg = "forest", sky = { 0.55, 0.42, 0.36 } },
+    { key = "brd", name = "검은바위 나락", icon = "I_Key05", reward = "열쇠 / 가속권",
+      unlock = 15, boss = { name = "제왕 다그란 타우릿산", s = "king", tint = D.TINT.RED, k = 1.3 }, bg = "mountain", sky = { 0.90, 0.40, 0.30 } },
+    { key = "scholo", name = "스칼로맨스", icon = "I_Scroll", reward = "주문서 / 보석",
+      unlock = 25, boss = { name = "암흑스승 간들링", s = "darkmage", k = 1.0 }, bg = "forest", sky = { 0.40, 0.62, 0.52 } },
+    { key = "zf", name = "줄파락", icon = "I_Scroll02", reward = "동료 계약서 / 먹이",
+      unlock = 35, boss = { name = "족장 우코르즈 샌드스칼프", s = "rogue", tint = D.TINT.SAND, k = 1.6 }, bg = "mountain", sky = { 1.0, 0.92, 0.66 } },
+    { key = "strat", name = "스트라솔름", icon = "I_Crystal01", reward = "유물 조각",
+      unlock = 50, boss = { name = "남작 리븐데어", s = "knight", tint = D.TINT.DARK, k = 1.4 }, bg = "forest", sky = { 0.78, 0.60, 0.40 } },
 }
 D.DUNGEON_BY_KEY = {}
 for i, d in ipairs(D.DUNGEONS) do d.index = i; D.DUNGEON_BY_KEY[d.key] = d end
@@ -108,20 +102,19 @@ D.DUNGEON_TICKETS = 2
 
 -- ---------------------------------------------------------------- 탑
 D.TOWER = {
-    name = "검은바위 첨탑", unlock = 20, art = LS .. "LoadScreenBlackrockSpire",
-    sky = { 0.10, 0.05, 0.04, 0.46, 0.18, 0.08 }, ground = { 0.26, 0.16, 0.12, 0.10, 0.06, 0.05 },
+    name = "검은바위 첨탑", unlock = 20, icon = "C_Elm04", bg = "mountain", sky = { 0.95, 0.50, 0.40 },
     bosses = {
-        { name = "대군주 오모크", d = 11565, h = 3.0 },
-        { name = "어둠사냥꾼 보쉬가진", d = 9732, h = 2.4 },
-        { name = "어미 스몰더웹", d = 9929, h = 2.8 },
-        { name = "병참장교 지그리스", d = 9738, h = 2.4 },
-        { name = "할리콘", d = 9567, h = 2.2 },
-        { name = "불의수호자 엠버시어", d = 2172, h = 3.2 },
-        { name = "기스", d = 9806, h = 3.6 },
-        { name = "대족장 렌드 블랙핸드", d = 9778, h = 2.8 },
-        { name = "괴수", d = 10193, h = 3.4 },
-        { name = "대군주 웜타라크", d = 8711, h = 3.2 },
-        { name = "사령관 드라키사스", d = 10115, h = 3.6 },
+        { name = "대군주 오모크", s = "goblin", tint = D.TINT.DARK, k = 2.0 },
+        { name = "어둠사냥꾼 보쉬가진", s = "rogue", tint = D.TINT.PURPLE, k = 1.4 },
+        { name = "어미 스몰더웹", s = "mimic", tint = D.TINT.RED, k = 2.0 },
+        { name = "병참장교 지그리스", s = "bandit", tint = D.TINT.ORANGE, k = 1.5 },
+        { name = "할리콘", s = "worm", tint = D.TINT.DARK, k = 1.6 },
+        { name = "불의수호자 엠버시어", s = "firemage", k = 1.5 },
+        { name = "기스", s = "worm", tint = D.TINT.RED, k = 2.2 },
+        { name = "대족장 렌드 블랙핸드", s = "samurai", tint = D.TINT.DARK, k = 1.4 },
+        { name = "괴수", s = "mimic", tint = D.TINT.ORANGE, k = 2.4 },
+        { name = "대군주 웜타라크", s = "king", tint = D.TINT.PURPLE, k = 1.4 },
+        { name = "사령관 드라키사스", s = "knight", tint = D.TINT.RED, k = 1.5 },
     },
 }
 
@@ -174,13 +167,13 @@ D.ACHIEVEMENTS = {
 -- ---------------------------------------------------------------- 상점
 -- cost: gem 또는 gold(영웅 레벨 비례 배율), daily: 하루 구매 제한
 D.SHOP = {
-    { key = "free", name = "일일 무료 보급", icon = I .. "INV_Misc_Gift_01", free = true, daily = 1, reward = { gem = 50, key = 30 } },
-    { key = "keys_gold", name = "열쇠 꾸러미", icon = I .. "INV_Misc_Key_03", gold = 12, daily = 10, reward = { key = 20 } },
-    { key = "keys_gem", name = "열쇠 상자", icon = I .. "INV_Misc_Key_04", gem = 100, daily = 5, reward = { key = 100 } },
-    { key = "skill10", name = "주문서 묶음", icon = I .. "INV_Scroll_03", gem = 280, reward = { skillTicket = 10 } },
-    { key = "pet10", name = "동료 계약서 묶음", icon = I .. "INV_Scroll_05", gem = 280, reward = { petTicket = 10 } },
-    { key = "mount5", name = "고삐 묶음", icon = I .. "Ability_Mount_RidingHorse", gem = 280, reward = { mountTicket = 5 } },
-    { key = "speed60", name = "가속권 60분", icon = I .. "INV_Misc_PocketWatch_01", gem = 100, daily = 5, reward = { speedup = 60 } },
-    { key = "pick10", name = "곡괭이 10개", icon = I .. "INV_Pick_02", gem = 80, daily = 5, reward = { pick = 10 } },
-    { key = "ticket", name = "던전 입장권 (전체 +1)", icon = I .. "INV_Misc_Ticket_Darkmoon_01", gem = 150, daily = 2, special = "ticket" },
+    { key = "free", name = "일일 무료 보급", icon = "I_Chest02", free = true, daily = 1, reward = { gem = 50, key = 30 } },
+    { key = "keys_gold", name = "열쇠 꾸러미", icon = "I_Key03", gold = 12, daily = 10, reward = { key = 20 } },
+    { key = "keys_gem", name = "열쇠 상자", icon = "I_Key05", gem = 100, daily = 5, reward = { key = 100 } },
+    { key = "skill10", name = "주문서 묶음", icon = "I_Scroll", gem = 280, reward = { skillTicket = 10 } },
+    { key = "pet10", name = "동료 계약서 묶음", icon = "I_Scroll02", gem = 280, reward = { petTicket = 10 } },
+    { key = "mount5", name = "먹이 묶음", icon = "I_C_Meat", gem = 280, reward = { mountTicket = 5 } },
+    { key = "speed60", name = "가속권 60분", icon = "I_Clock", gem = 100, daily = 5, reward = { speedup = 60 } },
+    { key = "pick10", name = "곡괭이 10개", icon = "W_Axe001", gem = 80, daily = 5, reward = { pick = 10 } },
+    { key = "ticket", name = "던전 입장권 (전체 +1)", icon = "I_Map", gem = 150, daily = 2, special = "ticket" },
 }

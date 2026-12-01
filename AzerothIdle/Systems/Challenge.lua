@@ -75,12 +75,12 @@ function Challenge:EnterDungeon(key)
                 local list = {}
                 for i = 1, 3 do
                     local m = zoneMobs[(i - 1) % #zoneMobs + 1]
-                    list[i] = { name = m.name, d = m.d, h = m.h, ranged = m.ranged, hp = hp * 1.5, atk = atk, def = mdef, aps = 0.6 }
+                    list[i] = { name = m.name, s = m.s, tint = m.tint, k = m.k, ranged = m.ranged, hp = hp * 1.5, atk = atk, def = mdef, aps = 0.6 }
                 end
                 return list
             elseif wave == 2 then
                 local hp, atk, mdef = F.MobStats(s, true)
-                return { { name = def.boss.name, d = def.boss.d, h = def.boss.h, hp = hp * 1.4, atk = atk, def = mdef, aps = 0.8, boss = true } }
+                return { { name = def.boss.name, s = def.boss.s, tint = def.boss.tint, k = def.boss.k, hp = hp * 1.4, atk = atk, def = mdef, aps = 0.8, boss = true } }
             end
         end,
         onWin = function()
@@ -140,7 +140,7 @@ function Challenge:EnterTower()
         nextWave = function(wave)
             if wave == 1 then
                 local hp, atk, mdef = F.MobStats(s, true)
-                return { { name = boss.name, d = boss.d, h = boss.h, hp = hp * 1.3, atk = atk * 1.1, def = mdef, aps = 0.8, boss = true } }
+                return { { name = boss.name, s = boss.s, tint = boss.tint, k = boss.k, hp = hp * 1.3, atk = atk * 1.1, def = mdef, aps = 0.8, boss = true } }
             end
         end,
         onWin = function()

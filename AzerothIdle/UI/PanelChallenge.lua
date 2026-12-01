@@ -4,7 +4,6 @@ local U, D, C = ns.U, ns.Data, ns.C
 local UI = ns.UI
 
 local floor = math.floor
-local I = "Interface\\Icons\\"
 
 local function enterResult(ok, reason)
     if ok then
@@ -26,20 +25,20 @@ end
 -- ---------------------------------------------------------------- 목록 줄
 local function makeRow(f, index)
     local row = {}
-    local y = -2 - (index - 1) * 39
+    local y = -1 - (index - 1) * 37.5
     row.bg = UI.Tex(f, "BACKGROUND", UI.C.panel2[1], UI.C.panel2[2], UI.C.panel2[3], 1)
     row.bg:SetPoint("TOPLEFT", 0, y)
-    row.bg:SetSize(428, 36)
+    row.bg:SetSize(408, 35)
     row.icon = UI.IconButton(f, 32)
     row.icon:SetPoint("TOPLEFT", 2, y - 2)
     row.icon:EnableMouse(false)
-    row.name = UI.Text(f, 12, "OUTLINE", "OVERLAY")
+    row.name = UI.Text(f, 12, "", "OVERLAY")
     row.name:SetPoint("TOPLEFT", 40, y - 4)
     row.sub = UI.Text(f, 10, "", "OVERLAY", UI.C.dim)
     row.sub:SetPoint("TOPLEFT", 40, y - 20)
-    row.go = UI.Button(f, 58, 26, "입장", nil, "red")
+    row.go = UI.Button(f, 54, 26, "입장", nil, "red")
     row.go:SetPoint("TOPRIGHT", -4, y - 5)
-    row.sweep = UI.Button(f, 58, 26, "소탕", nil, "flat")
+    row.sweep = UI.Button(f, 54, 26, "소탕", nil, "flat")
     row.sweep:SetPoint("RIGHT", row.go, "LEFT", -4, 0)
     row.info = UI.Text(f, 10, "", "OVERLAY")
     row.info:SetPoint("RIGHT", row.sweep, "LEFT", -6, 0)
@@ -56,7 +55,7 @@ local function refresh(f)
         local tickets = ns.Challenge:Tickets(def.key)
         row.icon:SetDim(not unlocked)
         if unlocked then
-            row.name:SetText(def.name .. "  |cffffd100" .. (best + 1) .. "단계|r")
+            row.name:SetText(def.name .. "  |cffffd64a" .. (best + 1) .. "단계|r")
             row.sub:SetText("보상: " .. def.reward)
             row.info:SetText("입장권 " .. tickets .. "/" .. D.DUNGEON_TICKETS)
             row.go:SetOn(tickets > 0)
@@ -74,8 +73,8 @@ local function refresh(f)
     local towerOpen = ns.db.stage.best + 1 >= D.TOWER.unlock
     tower.icon:SetDim(not towerOpen)
     if towerOpen then
-        tower.name:SetText(D.TOWER.name .. "  |cffffd100" .. (ns.db.tower.floor + 1) .. "층|r")
-        tower.sub:SetText("보상: 보석 · 유물 조각 (횟수 제한 없음)")
+        tower.name:SetText(D.TOWER.name .. "  |cffffd64a" .. (ns.db.tower.floor + 1) .. "층|r")
+        tower.sub:SetText("보상: 보석 / 유물 조각 (횟수 제한 없음)")
         tower.go:SetOn(true)
     else
         tower.name:SetText("|cff888888" .. D.TOWER.name .. "|r")
@@ -87,7 +86,7 @@ local function refresh(f)
     local mineOpen = ns.Mine:Unlocked()
     mine.icon:SetDim(not mineOpen)
     if mineOpen then
-        mine.name:SetText("광산  |cffffd100" .. ns.db.mine.depth .. "층|r")
+        mine.name:SetText("광산  |cffffd64a" .. ns.db.mine.depth .. "층|r")
         mine.sub:SetText("곡괭이로 땅을 파서 광석과 보물을 얻습니다.")
         mine.info:SetText("곡괭이 " .. ns.db.cur.pick .. "/" .. ns.Mine:PickCap())
         mine.go:SetOn(true)
@@ -130,7 +129,7 @@ UI.RegisterPanel({
             f.rows[i] = row
         end
         local tower = makeRow(f, #D.DUNGEONS + 1)
-        tower.icon:SetIconTexture(I .. "INV_Banner_03")
+        tower.icon:SetIconTexture(D.TOWER.icon)
         tower.icon:SetQuality(6)
         tower.sweep:Hide()
         tower.go:SetLabel("도전")
@@ -143,11 +142,11 @@ UI.RegisterPanel({
         f.rows[#D.DUNGEONS + 1] = tower
 
         local mine = makeRow(f, #D.DUNGEONS + 2)
-        mine.icon:SetIconTexture(I .. "Trade_Mining")
+        mine.icon:SetIconTexture("I_Rock03")
         mine.icon:SetQuality(4)
         mine.sweep:Hide()
         mine.go:SetLabel("입장")
-        mine.go:SetStyle(UI.C.btn, UI.C.btnHot)
+        mine.go:SetStyle("brown")
         mine.go.onClick = function() UI.ShowMine() end
         f.rows[#D.DUNGEONS + 2] = mine
     end,
@@ -159,42 +158,43 @@ ns:On("DUNGEON", function() UI.RefreshPanel("challenge") end)
 
 -- ---------------------------------------------------------------- 광산
 local TILE_ICON = {
-    ore = I .. "INV_Ore_Mithril_02",
-    gold = I .. "INV_Misc_Coin_01",
-    key = I .. "INV_Misc_Key_03",
-    gem = I .. "INV_Misc_Gem_Diamond_01",
-    speedup = I .. "INV_Misc_PocketWatch_01",
-    exit = I .. "INV_Misc_Shovel_01",
+    ore = "I_Rock03",
+    gold = "I_GoldCoin",
+    key = "I_Key03",
+    gem = "I_Diamond",
+    speedup = "I_Clock",
+    exit = "I_Torch01",
 }
 
 local function refreshMine(f)
     local board = ns.Mine:Board()
     local nextIn = ns.Mine:NextPickIn()
-    f.info:SetText(string.format("%d층  ·  곡괭이 |cffffd100%d/%d|r%s  ·  %s", ns.db.mine.depth, ns.db.cur.pick, ns.Mine:PickCap(),
+    f.info:SetText(string.format("%d층  /  곡괭이 |cffffd64a%d/%d|r%s  /  %s", ns.db.mine.depth, ns.db.cur.pick, ns.Mine:PickCap(),
         nextIn and (" (+1 " .. U.Time(nextIn) .. ")") or "", UI.CurText("ore", ns.db.cur.ore or 0)))
     for i, tile in ipairs(board.tiles) do
         local b = f.tiles[i]
         if tile.open then
-            b.bg:SetColorTexture(0.05, 0.04, 0.03, 1)
-            local icon = TILE_ICON[tile.kind]
-            b:SetIconTexture(icon)
-            b.icon:SetAlpha(tile.kind == "exit" and 1 or 0.55)
+            -- 판 자리: 어둡게
+            b.skin:SetColor(0.35, 0.30, 0.28, 1)
+            b:SetIconTexture(TILE_ICON[tile.kind])
+            b.icon:SetAlpha(tile.kind == "exit" and 1 or 0.6)
             b.count:SetText("")
             b:SetQuality(tile.kind == "exit" and 6 or nil)
         else
             b:SetIconTexture(nil)
-            local can = ns.Mine:CanDig(i)
             if tile.hp >= 2 then
-                b.bg:SetColorTexture(0.30, 0.30, 0.33, 1)
+                b.skin:SetColor(0.80, 0.82, 0.90, 1)      -- 단단한 돌
                 b.count:SetText("2")
             else
-                b.bg:SetColorTexture(0.36, 0.26, 0.15, 1)
+                b.skin:SetColor(0.95, 0.72, 0.48, 1)      -- 흙
                 b.count:SetText("")
             end
-            if can then
-                b.border:SetColor(1, 0.82, 0, 1)
+            -- 지금 팔 수 있는 칸은 금색 테두리
+            if ns.Mine:CanDig(i) then
+                b.border:SetColor(1, 0.84, 0.29, 1)
+                b.border:SetShown(true)
             else
-                b.border:SetColor(0.12, 0.10, 0.08, 1)
+                b.border:SetShown(false)
             end
         end
     end

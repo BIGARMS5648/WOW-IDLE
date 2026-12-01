@@ -47,6 +47,7 @@ local function progress()
     ns.Collect:Pull("mount", 12, "gem")
     db.cur.gem = 2480
     db.relic.thunderfury, db.relic.sulfuras = 3, 1
+    db.mount.slots[1] = next(db.mount.owned)
     db.research.levels.blacksmith, db.research.levels.leather = 4, 2
     ns.Challenge:CheckDaily()
     ns.Stage:Farm()
@@ -183,6 +184,16 @@ local function alpha(o)
     return a
 end
 
+-- 가장 가까운 "자식 잘라내기" 조상의 영역
+local function clipRect(o)
+    local p = o.__parent
+    while p do
+        if p.__clips then return rect(p) end
+        p = p.__parent
+    end
+    return nil
+end
+
 local LAYER = { BACKGROUND = 1, BORDER = 2, ARTWORK = 3, OVERLAY = 4, HIGHLIGHT = 5 }
 local items = {}
 local function esc(s)
@@ -202,11 +213,15 @@ for _, o in ipairs(mock.objects) do
                 kind = o.__type, l = R.l, b = R.b, r = R.r, t = R.t, a = a,
                 z = level(o.__parent) * 1e7 + (LAYER[o.__layer] or 3) * 1e6 + ((o.__sub or 0) + 8) * 1e5 + o.__order,
             }
+            it.clip = clipRect(o)
             if o.__type == "Texture" then
                 it.color = o.__color
                 it.tex = o.__texture
                 it.vertex = o.__vertex
                 it.grad = o.__grad
+                it.coords = o.__coords
+                it.desat = o.__desat
+                it.filter = o.__filter
             else
                 it.text = o.__text or ""
                 it.size = o.__fontSize or 12
@@ -238,11 +253,17 @@ local out = { '{"main":{"l":' .. mainRect.l .. ',"b":' .. mainRect.b .. ',"r":' 
 local function col(c) return c and string.format("[%.3f,%.3f,%.3f,%.3f]", c[1] or c.r, c[2] or c.g, c[3] or c.b, c[4] or c.a or 1) or "null" end
 for i, it in ipairs(items) do
     local parts = { string.format('"kind":"%s","l":%.1f,"b":%.1f,"r":%.1f,"t":%.1f,"a":%.2f', it.kind, it.l, it.b, it.r or it.l, it.t or it.b, it.a) }
+    if it.clip then
+        parts[#parts + 1] = string.format('"clip":[%.1f,%.1f,%.1f,%.1f]', it.clip.l, it.clip.b, it.clip.r, it.clip.t)
+    end
     if it.kind == "Texture" then
         parts[#parts + 1] = '"color":' .. col(it.color)
         parts[#parts + 1] = '"vertex":' .. col(it.vertex)
         parts[#parts + 1] = '"tex":' .. (it.tex and ('"' .. esc(it.tex) .. '"') or "null")
         if it.grad then parts[#parts + 1] = '"grad":[' .. col(it.grad[1]) .. "," .. col(it.grad[2]) .. "]" end
+        if it.coords then parts[#parts + 1] = '"coords":[' .. table.concat(it.coords, ",") .. "]" end
+        if it.desat then parts[#parts + 1] = '"desat":true' end
+        if it.filter then parts[#parts + 1] = '"filter":"' .. it.filter .. '"' end
     elseif it.kind == "FontString" then
         parts[#parts + 1] = '"text":"' .. esc(it.text) .. '"'
         parts[#parts + 1] = '"size":' .. it.size

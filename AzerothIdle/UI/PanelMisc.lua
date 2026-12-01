@@ -11,7 +11,7 @@ local function refreshResearch(f)
     for i, def in ipairs(D.RESEARCH) do
         local row = f.rows[i]
         local lv = ns.Research:Level(def.key)
-        row.name:SetText(string.format("%s |cffffd100Lv.%d|r|cff888888/%d|r", def.name, lv, def.max))
+        row.name:SetText(string.format("%s |cffffd64aLv.%d|r|cff998866/%d|r", def.name, lv, def.max))
         local effect
         if def.stat then
             effect = D.STAT[def.stat].name .. " +" .. D.StatText(def.stat, def.val * lv)
@@ -20,7 +20,7 @@ local function refreshResearch(f)
         end
         local isActive = active and active.key == def.key
         if isActive then
-            row.effect:SetText("|cffffd100연구 중 · " .. U.Time(remain or 0) .. "|r")
+            row.effect:SetText("|cffffd64a연구 중 / " .. U.Time(remain or 0) .. "|r")
             if (ns.db.cur.speedup or 0) > 0 then
                 row.btn:SetLabel("가속권")
                 row.btn:SetOn(true)
@@ -30,12 +30,12 @@ local function refreshResearch(f)
                 row.btn:SetOn(ns:Has("gem", cost))
             end
         elseif lv >= def.max then
-            row.effect:SetText(effect .. "  |cff59e659(최고)|r")
+            row.effect:SetText(effect .. "  |cff73f266(최고)|r")
             row.btn:SetLabel("완료")
             row.btn:SetOn(false)
         else
             local cost = D.ResearchCost(lv)
-            row.effect:SetText(string.format("%s  |cffaaaaaa· 광석 %s · %s|r", effect, U.Num(cost), U.Time(D.ResearchTime(lv))))
+            row.effect:SetText(string.format("%s  |cffbbaa88/ 광석 %s / %s|r", effect, U.Num(cost), U.Time(D.ResearchTime(lv))))
             row.btn:SetLabel("연구")
             row.btn:SetOn(not active and ns:Has("ore", cost))
         end
@@ -62,8 +62,8 @@ UI.RegisterPanel({
             row.name = UI.Text(f, 11, "", "OVERLAY")
             row.name:SetPoint("TOPLEFT", 30, y - 4)
             row.effect = UI.Text(f, 10, "", "OVERLAY")
-            row.effect:SetPoint("TOPLEFT", 138, y - 5)
-            row.btn = UI.Button(f, 62, 22, "연구", function()
+            row.effect:SetPoint("TOPLEFT", 132, y - 5)
+            row.btn = UI.Button(f, 58, 22, "연구", function()
                 local active = ns.db.research.active
                 if active and active.key == def.key then
                     if (ns.db.cur.speedup or 0) > 0 then
@@ -81,7 +81,7 @@ UI.RegisterPanel({
                 refreshResearch(f)
             end, "green")
             row.btn:SetPoint("TOPRIGHT", -2, y)
-            row.btn.label:SetFont(STANDARD_TEXT_FONT, 10, "")
+            UI.SetFontSize(row.btn.label, 10)
             f.rows[i] = row
         end
     end,
@@ -138,8 +138,8 @@ UI.RegisterPanel({
             row.name = UI.Text(f, 11, "", "OVERLAY")
             row.name:SetPoint("TOPLEFT", 32, y - 5)
             row.reward = UI.Text(f, 11, "", "OVERLAY")
-            row.reward:SetPoint("TOPLEFT", 196, y - 5)
-            row.btn = UI.Button(f, 92, 24, "", function()
+            row.reward:SetPoint("TOPLEFT", 186, y - 5)
+            row.btn = UI.Button(f, 86, 24, "", function()
                 local ok, reason = ns.Shop:Buy(item.key)
                 if not ok then
                     if reason == "gem" then UI.Toast("보석이 부족합니다.")
@@ -149,7 +149,7 @@ UI.RegisterPanel({
                 refreshShop(f)
             end, "green")
             row.btn:SetPoint("TOPRIGHT", -2, y)
-            row.btn.label:SetFont(STANDARD_TEXT_FONT, 10, "")
+            UI.SetFontSize(row.btn.label, 10)
             f.rows[i] = row
         end
     end,

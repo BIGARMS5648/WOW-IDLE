@@ -6,7 +6,7 @@
 ## Author: bigarms5648
 ## Version: 1.0.0
 ## SavedVariables: AzerothIdleDB
-## IconTexture: Interface\Icons\INV_Box_01
+## IconTexture: Interface\AddOns\AzerothIdle\Assets\addon
 ## AddonCompartmentFunc: AzerothIdle_OnAddonCompartmentClick
 ## Category: Minigames
 ## Category-koKR: 미니게임
@@ -14,6 +14,7 @@
 Core\Init.lua
 Core\Util.lua
 
+Data\Assets.lua
 Data\Constants.lua
 Data\Zones.lua
 Data\Items.lua

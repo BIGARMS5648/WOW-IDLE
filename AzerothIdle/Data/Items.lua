@@ -1,37 +1,39 @@
 -- 장비 부위, 이름, 아이콘
 local _, ns = ...
-local D = ns.Data
-
-local I = "Interface\\Icons\\"
+local D, A = ns.Data, ns.Assets
 
 -- w = { 공격력, 생명력, 방어력 } 가중치
--- icons: 등급 1-2, 3-4, 5-6, 7-8, 9-10 순서
+-- prefix: 아이콘 아틀라스에서 이 이름으로 시작하는 아이콘들을 등급 순서대로 쓴다. icons: 직접 지정
 D.SLOTS = {
-    { key = "weapon", name = "무기", base = "검", w = { 2.6, 0.3, 0.2 },
-      icons = { "INV_Sword_04", "INV_Sword_27", "INV_Sword_20", "INV_Sword_39", "INV_Sword_48" } },
-    { key = "head", name = "머리", base = "투구", w = { 0.5, 1.2, 1.2 },
-      icons = { "INV_Helmet_01", "INV_Helmet_03", "INV_Helmet_09", "INV_Helmet_25", "INV_Helmet_74" } },
-    { key = "shoulder", name = "어깨", base = "견갑", w = { 0.6, 1.0, 1.2 },
-      icons = { "INV_Shoulder_01", "INV_Shoulder_09", "INV_Shoulder_14", "INV_Shoulder_23", "INV_Shoulder_30" } },
-    { key = "chest", name = "가슴", base = "흉갑", w = { 0.4, 1.6, 1.4 },
-      icons = { "INV_Chest_Chain", "INV_Chest_Plate01", "INV_Chest_Plate03", "INV_Chest_Chain_15", "INV_Chest_Plate16" } },
-    { key = "wrist", name = "손목", base = "손목보호구", w = { 0.8, 0.8, 0.9 },
-      icons = { "INV_Bracer_01", "INV_Bracer_07", "INV_Bracer_13", "INV_Bracer_19", "INV_Bracer_19" } },
-    { key = "hands", name = "손", base = "장갑", w = { 1.2, 0.7, 0.8 },
-      icons = { "INV_Gauntlets_01", "INV_Gauntlets_04", "INV_Gauntlets_10", "INV_Gauntlets_26", "INV_Gauntlets_29" } },
-    { key = "waist", name = "허리", base = "허리띠", w = { 0.6, 1.1, 1.0 },
-      icons = { "INV_Belt_01", "INV_Belt_03", "INV_Belt_13", "INV_Belt_22", "INV_Belt_27" } },
-    { key = "legs", name = "다리", base = "다리보호구", w = { 0.5, 1.4, 1.3 },
-      icons = { "INV_Pants_01", "INV_Pants_03", "INV_Pants_04", "INV_Pants_Mail_15", "INV_Pants_Plate_17" } },
-    { key = "feet", name = "발", base = "장화", w = { 0.7, 1.0, 1.0 },
-      icons = { "INV_Boots_01", "INV_Boots_05", "INV_Boots_Plate_01", "INV_Boots_Chain_05", "INV_Boots_Plate_08" } },
-    { key = "neck", name = "목", base = "목걸이", w = { 1.3, 0.9, 0.5 },
-      icons = { "INV_Jewelry_Necklace_01", "INV_Jewelry_Necklace_07", "INV_Jewelry_Necklace_12", "INV_Jewelry_Necklace_17", "INV_Jewelry_Necklace_21" } },
-    { key = "ring", name = "반지", base = "반지", w = { 1.5, 0.7, 0.5 },
-      icons = { "INV_Jewelry_Ring_01", "INV_Jewelry_Ring_03", "INV_Jewelry_Ring_15", "INV_Jewelry_Ring_27", "INV_Jewelry_Ring_36" } },
-    { key = "back", name = "등", base = "망토", w = { 0.7, 1.0, 1.1 },
-      icons = { "INV_Misc_Cape_01", "INV_Misc_Cape_05", "INV_Misc_Cape_11", "INV_Misc_Cape_18", "INV_Misc_Cape_20" } },
+    { key = "weapon", name = "무기", base = "검", w = { 2.6, 0.3, 0.2 }, prefix = { "W_Sword" } },
+    { key = "offhand", name = "보조무기", base = "단검", w = { 1.6, 0.4, 0.3 }, prefix = { "W_Dagger" } },
+    { key = "shield", name = "방패", base = "방패", w = { 0.2, 1.8, 1.9 }, prefix = { "E_Wood", "E_Metal", "E_Gold" } },
+    { key = "head", name = "투구", base = "투구", w = { 0.5, 1.2, 1.2 }, icons = { "C_Elm01", "C_Hat01", "C_Elm03", "C_Hat02", "C_Elm04" } },
+    { key = "chest", name = "갑옷", base = "갑옷", w = { 0.4, 1.6, 1.4 }, icons = { "A_Armour01", "A_Armor04", "A_Armour02", "A_Armor05", "A_Armour03" } },
+    { key = "back", name = "의복", base = "의복", w = { 0.6, 1.1, 1.1 }, icons = { "A_Clothing01", "A_Clothing02" } },
+    { key = "hands", name = "장갑", base = "장갑", w = { 1.2, 0.7, 0.8 }, prefix = { "W_Fist" } },
+    { key = "feet", name = "신발", base = "장화", w = { 0.7, 1.0, 1.0 }, prefix = { "A_Shoes" } },
+    { key = "neck", name = "목걸이", base = "목걸이", w = { 1.1, 0.9, 0.5 }, prefix = { "Ac_Necklace" } },
+    { key = "ring", name = "반지", base = "반지", w = { 1.3, 0.7, 0.5 }, prefix = { "Ac_Ring" } },
+    { key = "medal", name = "훈장", base = "훈장", w = { 0.6, 0.9, 1.3 }, prefix = { "Ac_Medal" } },
+    { key = "tome", name = "마법서", base = "마법서", w = { 0.6, 1.1, 0.9 }, prefix = { "W_Book" } },
 }
+
+-- 부위별 아이콘 목록을 아틀라스에서 모은다
+for _, slot in ipairs(D.SLOTS) do
+    if not slot.icons then
+        local list = {}
+        for _, prefix in ipairs(slot.prefix) do
+            local found = {}
+            for name in pairs(A.ICONS.map) do
+                if name:sub(1, #prefix) == prefix then found[#found + 1] = name end
+            end
+            table.sort(found)
+            for _, name in ipairs(found) do list[#list + 1] = name end
+        end
+        slot.icons = list
+    end
+end
 
 -- 등급별 접두어
 D.ITEM_PREFIX = {
@@ -48,9 +50,12 @@ D.WEAPON_NAMES = {
     [10] = { "파멸의 인도자", "서리한", "아제로스의 심장" },
 }
 
+-- 등급이 높을수록 목록 뒤쪽 아이콘
 function D.ItemIcon(slot, q)
-    local def = D.SLOTS[slot]
-    return I .. def.icons[math.ceil(q / 2)]
+    local icons = D.SLOTS[slot].icons
+    local n = #icons
+    if n == 0 then return "I_Chest01" end
+    return icons[math.max(1, math.min(n, math.ceil(q / 10 * n)))]
 end
 
 function D.ItemName(item)

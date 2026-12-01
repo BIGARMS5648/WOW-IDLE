@@ -164,13 +164,15 @@ function Battle:SpawnWave()
     self.enemies = {}
     for i, spec in ipairs(specs) do
         nextId = nextId + 1
+        -- 덩치가 클수록 영웅에게서 조금 더 떨어져 선다
+        local reach = 9 + (spec.boss and 4 or 0) + max(0, (spec.k or 1) - 1) * 5
         local e = {
             id = nextId, index = i,
-            name = spec.name, d = spec.d, h = spec.h or 1.9,
+            name = spec.name, s = spec.s, tint = spec.tint, k = spec.k or 1,
             hp = spec.hp, maxhp = spec.hp, atk = spec.atk, def = spec.def,
             aps = spec.aps or 0.6, boss = spec.boss, elite = spec.elite, ranged = spec.ranged,
-            range = spec.ranged and 55 or (C.MELEE_RANGE + (spec.boss and 4 or 0)),
-            reach = (spec.boss and 13 or 9),
+            range = spec.ranged and 55 or (reach + 2),
+            reach = reach,
             speed = spec.speed or 24,
             x = C.SPAWN_X + (i - 1) * 9,
             timer = 0.4 + 0.25 * i, stun = 0, alive = true,
@@ -390,7 +392,7 @@ local function updateHero(dt)
     end
     local target = Battle:FrontEnemy()
     if not target then return end
-    local range = s.ranged and C.RANGED_RANGE or (C.MELEE_RANGE + (target.boss and 5 or 1))
+    local range = s.ranged and C.RANGED_RANGE or (target.reach + 2.5)
     if target.x - hero.x <= range then
         hero.atkTimer = hero.atkTimer - dt
         if hero.atkTimer <= 0 then

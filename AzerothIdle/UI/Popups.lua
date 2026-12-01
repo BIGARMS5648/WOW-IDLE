@@ -24,18 +24,15 @@ local function getPopup(key, w, h, title, build, yOffset)
         f:SetPoint("CENTER", UI.main, "CENTER", 0, yOffset or -40)
         f:SetFrameLevel(UI.main:GetFrameLevel() + 30)
         f:EnableMouse(true)
-        f.bg = UI.Tex(f, "BACKGROUND", 0.07, 0.07, 0.09, 0.98)
-        f.bg:SetAllPoints()
-        f.border = UI.Border(f, UI.C.gold[1] * 0.7, UI.C.gold[2] * 0.7, 0.1, 1, 2)
-        f.bar = UI.Tex(f, "BORDER", 0.18, 0.14, 0.07, 1)
-        f.bar:SetPoint("TOPLEFT", 2, -2)
-        f.bar:SetPoint("TOPRIGHT", -2, -2)
-        f.bar:SetHeight(24)
-        f.title = UI.Text(f, 13, "OUTLINE", "OVERLAY", UI.C.gold)
-        f.title:SetPoint("TOP", 0, -7)
+        f.skin = UI.NineSlice(f, "panel_dark", 12)
+        f.bg = UI.Tex(f, "BORDER", UI.C.bg[1], UI.C.bg[2], UI.C.bg[3], 0.97)
+        f.bg:SetPoint("TOPLEFT", 6, -30)
+        f.bg:SetPoint("BOTTOMRIGHT", -6, 6)
+        f.title = UI.Text(f, 14, "", "OVERLAY")
+        f.title:SetPoint("TOP", 0, -9)
         f.title:SetJustifyH("CENTER")
-        f.close = UI.Button(f, 22, 20, "X", function() f:Hide() end, "red")
-        f.close:SetPoint("TOPRIGHT", -4, -4)
+        f.close = UI.Button(f, 24, 20, "X", function() f:Hide() end, "red")
+        f.close:SetPoint("TOPRIGHT", -6, -6)
         f:Hide()
         popups[key] = f
         build(f)
@@ -57,14 +54,16 @@ end
 
 -- ================================================================ 장비 비교
 local function buildCard(parent, title)
-    local card = UI.Panel(parent, 188, 170, UI.C.panel2)
+    local card = UI.Panel(parent, 188, 170, "panel_slot", 9)
+    card.qborder = UI.Border(card, 1, 1, 1, 1, 2, "BORDER", 2)
+    card.qborder:SetShown(false)
     card.head = UI.Text(card, 10, "", "OVERLAY", UI.C.dim)
     card.head:SetPoint("TOPLEFT", 8, -6)
     card.head:SetText(title)
     card.icon = UI.IconButton(card, 40)
     card.icon:SetPoint("TOPLEFT", 8, -22)
     card.icon:EnableMouse(false)
-    card.name = UI.Text(card, 12, "OUTLINE", "OVERLAY")
+    card.name = UI.Text(card, 12, "", "OVERLAY")
     card.name:SetPoint("TOPLEFT", card.icon, "TOPRIGHT", 6, -2)
     card.name:SetWidth(126)
     card.name:SetWordWrap(false)
@@ -89,7 +88,7 @@ local function fillCard(card, item, other)
         card.sub:SetText("")
         for i = 1, #card.lines do card.lines[i]:SetText("") end
         card.empty:Show()
-        card.border:SetColor(UI.C.border[1], UI.C.border[2], UI.C.border[3], 1)
+        card.qborder:SetShown(false)
         return
     end
     card.empty:Hide()
@@ -98,9 +97,10 @@ local function fillCard(card, item, other)
     card.icon:SetQuality(item.q)
     card.icon.level:SetText(item.l)
     card.name:SetText(D.QText(item.q, D.ItemName(item)))
-    card.sub:SetText(D.QUALITY[item.q].name .. " · " .. D.SLOTS[item.s].name .. " · Lv." .. item.l)
+    card.sub:SetText(D.QUALITY[item.q].name .. " / " .. D.SLOTS[item.s].name .. " / Lv." .. item.l)
     local r, g, b = D.QColor(item.q)
-    card.border:SetColor(r, g, b, 1)
+    card.qborder:SetColor(r, g, b, 1)
+    card.qborder:SetShown(true)
     local n = 0
     local function add(key, value, old)
         n = n + 1
@@ -109,9 +109,9 @@ local function fillCard(card, item, other)
         if old then
             local diff = value - old
             if diff > 0.005 then
-                text = text .. " |cff59e659▲|r"
+                text = text .. " |cff73f266(+" .. D.StatText(key, diff) .. ")|r"
             elseif diff < -0.005 then
-                text = text .. " |cffff5959▼|r"
+                text = text .. " |cffff6659(-" .. D.StatText(key, -diff) .. ")|r"
             end
         end
         card.lines[n]:SetText(text)
@@ -139,7 +139,7 @@ function UI.ShowGearPopup()
         f.old:SetPoint("TOPLEFT", 10, -32)
         f.new = buildCard(f, "새 장비")
         f.new:SetPoint("TOPRIGHT", -10, -32)
-        f.power = UI.Text(f, 13, "OUTLINE", "OVERLAY")
+        f.power = UI.Text(f, 13, "", "OVERLAY")
         f.power:SetPoint("TOP", 0, -210)
         f.power:SetJustifyH("CENTER")
         f.sell = UI.Button(f, 186, 34, "판매", function() ns.Gear:Resolve("sell") end, "red")
@@ -158,9 +158,9 @@ function UI.ShowGearPopup()
     local diff = new - cur
     local pct = cur > 0 and diff / cur * 100 or 0
     if diff >= 0 then
-        f.power:SetText(string.format("전투력 |cff59e659▲ %s (+%.1f%%)|r", U.Num(diff), pct))
+        f.power:SetText(string.format("전투력 |cff73f266+%s (+%.1f%%)|r", U.Num(diff), pct))
     else
-        f.power:SetText(string.format("전투력 |cffff5959▼ %s (%.1f%%)|r", U.Num(-diff), pct))
+        f.power:SetText(string.format("전투력 |cffff6659-%s (%.1f%%)|r", U.Num(-diff), pct))
     end
     local gold, xp = ns.Gear:SellValue(item)
     f.sell:SetLabel("판매  (골드 " .. U.Num(gold) .. " / 경험치 " .. U.Num(xp) .. ")")
@@ -184,7 +184,7 @@ local function refreshChestUpgrade(f)
     local chest = ns.db.chest
     local level = chest.level
     local maxed = level >= C.CHEST_MAX
-    f.head:SetText(maxed and ("상자 레벨 " .. level .. " (최고)") or string.format("상자 레벨 %d  →  |cff59e659%d|r", level, level + 1))
+    f.head:SetText(maxed and ("상자 레벨 " .. level .. " (최고)") or string.format("상자 레벨 %d  >  |cff73f266%d|r", level, level + 1))
     local cur = F.ChestRates(level)
     local nxt = not maxed and F.ChestRates(level + 1) or nil
     for q = 1, 10 do
@@ -202,7 +202,7 @@ local function refreshChestUpgrade(f)
     if maxed then
         f.info:SetText("더 이상 강화할 수 없습니다.")
     elseif remain then
-        f.info:SetText("강화 진행 중 · 남은 시간 |cffffd100" .. U.Time(remain) .. "|r")
+        f.info:SetText("강화 진행 중 / 남은 시간 |cffffd64a" .. U.Time(remain) .. "|r")
         f.speed:SetLabel("가속권 사용 (보유 " .. (ns.db.cur.speedup or 0) .. "분)")
         f.speed:SetOn((ns.db.cur.speedup or 0) > 0)
         f.speed:Show()
@@ -221,7 +221,7 @@ end
 
 function UI.ShowChestUpgrade()
     local f = getPopup("chest", 360, 330, "보물 상자 강화", function(f)
-        f.head = UI.Text(f, 13, "OUTLINE", "OVERLAY")
+        f.head = UI.Text(f, 13, "", "OVERLAY")
         f.head:SetPoint("TOP", 0, -34)
         f.head:SetJustifyH("CENTER")
         local h1 = UI.Text(f, 10, "", "OVERLAY", UI.C.dim)
@@ -278,11 +278,7 @@ local function refreshAuto(f)
     end
     f.equip:Refresh()
     for key, b in pairs(f.keep) do
-        if auto.keep[key] then
-            b:SetStyle(UI.C.green, UI.C.greenHot)
-        else
-            b:SetStyle(UI.C.panel2, UI.C.panel3)
-        end
+        b:SetStyle(auto.keep[key] and "green" or "flat")
     end
 end
 
@@ -319,7 +315,7 @@ function UI.ShowAutoSettings()
                 refreshAuto(f)
             end, "flat")
             b:SetPoint("TOPLEFT", 24 + col * 84, -156 - row * 28)
-            b.label:SetFont(STANDARD_TEXT_FONT, 10, "")
+            UI.SetFontSize(b.label, 10)
             f.keep[a.k] = b
         end
         local ok = UI.Button(f, 140, 30, "확인", function() f:Hide() end, "green")
@@ -334,9 +330,9 @@ end
 local function refreshOffline(f)
     local reward, minutes = ns.Offline:Pending()
     local rates = ns.Offline:Rates()
-    f.time:SetText(string.format("누적 시간 |cffffd100%s|r / 최대 %d시간", U.Time(minutes * 60), floor(C.OFFLINE_CAP_MIN / 60)))
+    f.time:SetText(string.format("누적 시간 |cffffd64a%s|r / 최대 %d시간", U.Time(minutes * 60), floor(C.OFFLINE_CAP_MIN / 60)))
     f.reward:SetText(UI.RewardText(reward))
-    f.rate:SetText(string.format("분당  골드 %s · 경험치 %s · 열쇠 %.1f", U.Num(rates.gold), U.Num(rates.xp), rates.key))
+    f.rate:SetText(string.format("분당  골드 %s / 경험치 %s / 열쇠 %.1f", U.Num(rates.gold), U.Num(rates.xp), rates.key))
     f.claim:SetOn(minutes >= 1)
 end
 
@@ -345,7 +341,7 @@ function UI.ShowOffline()
         f.time = UI.Text(f, 12, "", "OVERLAY")
         f.time:SetPoint("TOP", 0, -40)
         f.time:SetJustifyH("CENTER")
-        f.reward = UI.Text(f, 13, "OUTLINE", "OVERLAY")
+        f.reward = UI.Text(f, 13, "", "OVERLAY")
         f.reward:SetPoint("TOP", 0, -68)
         f.reward:SetJustifyH("CENTER")
         f.rate = UI.Text(f, 10, "", "OVERLAY", UI.C.dim)
@@ -368,8 +364,8 @@ local function refreshQuests(f)
     local showDaily = f.tab == "daily"
     f.dailyFrame:SetShown(showDaily)
     f.achFrame:SetShown(not showDaily)
-    f.tabDaily:SetStyle(showDaily and UI.C.btnHot or UI.C.panel2, UI.C.btnHot)
-    f.tabAch:SetStyle(showDaily and UI.C.panel2 or UI.C.btnHot, UI.C.btnHot)
+    f.tabDaily:SetStyle(showDaily and "brown" or "flat")
+    f.tabAch:SetStyle(showDaily and "flat" or "brown")
     if showDaily then
         local pts = daily.points or 0
         f.points:SetValue(pts / 100)
@@ -388,7 +384,7 @@ local function refreshQuests(f)
             local row = f.dailyRows[i]
             local value, target, done, claimed = ns.Quests:DailyInfo(def)
             row.text:SetText(string.format(def.name, target))
-            row.prog:SetText(string.format("%d/%d  |cffffd100+%d점|r", value, target, def.pts))
+            row.prog:SetText(string.format("%d/%d  |cffffd64a+%d점|r", value, target, def.pts))
             if claimed then
                 row.btn:SetLabel("완료")
                 row.btn:SetOn(false)
@@ -402,7 +398,7 @@ local function refreshQuests(f)
             local row = f.achRows[i]
             local info = ns.Quests:AchInfo(def)
             if info.complete then
-                row.text:SetText(def.name .. "  |cff59e659모두 달성|r")
+                row.text:SetText(def.name .. "  |cff73f266모두 달성|r")
                 row.prog:SetText("")
                 row.btn:SetLabel("완료")
                 row.btn:SetOn(false)
@@ -521,12 +517,10 @@ function UI.ShowSettings()
         check("효과음", "sound", -78)
         check("피해량 숫자 표시", "dmgText", -104)
         check("미니맵 버튼 표시", "minimap", -130, function() if UI.UpdateMinimapButton then UI.UpdateMinimapButton() end end)
-        check("모델 방향 뒤집기 (서로 등을 돌리고 있을 때)", "flipFacing", -156, function() UI.Scene:Sync() end)
-
         local help = UI.Text(f, 10, "", "OVERLAY", UI.C.dim)
-        help:SetPoint("TOPLEFT", 30, -190)
+        help:SetPoint("TOPLEFT", 30, -166)
         help:SetWidth(280)
-        help:SetText("명령어: /아제 (열기·닫기), /아제 크기 0.9 (창 크기), /아제 위치 (창 위치 초기화)\n창 위쪽 제목 줄을 끌어서 옮길 수 있습니다.")
+        help:SetText("명령어: /아제 (열기/닫기), /아제 크기 0.9 (창 크기), /아제 위치 (창 위치 초기화)\n창 위쪽 제목 줄을 끌어서 옮길 수 있습니다.")
 
         f.reset = UI.Button(f, 240, 28, "", function()
             if GetTime() < resetArmed then
@@ -586,9 +580,9 @@ function UI.ShowGachaResult(kind, results)
         local res = results[i]
         if res then
             cell.def = res.def
-            cell:SetIconTexture(res.def.iconPath)
+            cell:SetIconTexture(res.def.icon, res.def.tint)
             cell:SetQuality(D.RARITY[res.def.r].q)
-            cell.mark:SetText(res.isNew and "|cffffd100NEW|r" or (res.leveled and "|cff59e659UP|r" or ""))
+            cell.mark:SetText(res.isNew and "|cffffd64aNEW|r" or (res.leveled and "|cff59e659UP|r" or ""))
             cell.name:SetText(D.RText(res.def.r, res.def.name))
             cell:Show()
             cell.name:Show()

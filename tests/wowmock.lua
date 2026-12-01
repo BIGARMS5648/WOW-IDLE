@@ -385,6 +385,30 @@ function impl:SetWordWrap(v) self.__wrap = v end
 function impl:SetClipsChildren(v) self.__clips = v end
 function impl:SetScale(v) assert(type(v) == "number" and v > 0, "SetScale"); self.__scale = v end
 function impl:SetDesaturated(v) self.__desat = v end
+function impl:SetTexture(tex, wrapH, wrapV, filter)
+    assert(tex == nil or type(tex) == "string" or type(tex) == "number", "SetTexture asset")
+    assert(filter == nil or filter == "NEAREST" or filter == "LINEAR" or filter == "TRILINEAR", "SetTexture filter mode")
+    self.__texture = tex
+    self.__color = nil
+    self.__grad = nil
+    self.__filter = filter
+    return true
+end
+function impl:SetTexCoord(...)
+    local n = select("#", ...)
+    assert(n == 4 or n == 8, "SetTexCoord arg count")
+    for i = 1, n do
+        local v = select(i, ...)
+        assert(type(v) == "number" and v == v, "SetTexCoord expects numbers")
+    end
+    self.__coords = { ... }
+end
+function impl:SetDrawLayer(layer, sub)
+    assert(type(layer) == "string", "SetDrawLayer layer")
+    assert(sub == nil or (type(sub) == "number" and sub >= -8 and sub <= 7), "SetDrawLayer sublevel")
+    self.__layer, self.__sub = layer, sub or 0
+end
+function impl:SetBlendMode(mode) assert(type(mode) == "string"); self.__blend = mode end
 
 local function noop() end
 

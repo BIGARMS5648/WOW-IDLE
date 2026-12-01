@@ -13,9 +13,9 @@ local function collectTip(kind, def)
         tip:AddLine(def.name, r, g, b)
         if own then
             local need = own.lv < D.COLLECT_MAX_LEVEL and (own.cnt .. "/" .. D.CollectNeed(own.lv)) or "최고 레벨"
-            tip:AddLine(string.format("%s · Lv.%d (%s)", D.RARITY[def.r].name, own.lv, need), 0.7, 0.7, 0.7)
+            tip:AddLine(string.format("%s / Lv.%d (%s)", D.RARITY[def.r].name, own.lv, need), 0.8, 0.73, 0.59)
         else
-            tip:AddLine(D.RARITY[def.r].name .. " · 미보유", 0.7, 0.7, 0.7)
+            tip:AddLine(D.RARITY[def.r].name .. " / 미보유", 0.8, 0.73, 0.59)
         end
         local lv = own and own.lv or 1
         local mult = 1 + 0.1 * (lv - 1)
@@ -36,7 +36,8 @@ local function collectTip(kind, def)
             tip:AddLine(string.format("공격: %.1f초마다 공격력의 %d%%", def.iv, floor(def.coef * mult + 0.5)), 1, 0.6, 0.3)
             UI.TipLine(tip, "전투에 함께 나서 적을 공격합니다.")
         elseif kind == "mount" then
-            tip:AddLine("탑승 효과:", 1, 0.82, 0)
+            UI.TipLine(tip, "영웅을 따라다니며 힘을 보탭니다.")
+            tip:AddLine("동행 효과:", 1, 0.84, 0.29)
             for key, value in pairs(def.ride) do
                 tip:AddLine("  " .. D.STAT[key].name .. " +" .. D.StatText(key, value * mult), 0.4, 0.9, 1)
             end
@@ -66,7 +67,7 @@ local function refreshCollect(kind, f)
             b.lock:SetText("스테이지\n" .. C.SLOT_UNLOCK_STAGE[i])
             b.lock:Show()
         elseif def and data.owned[id] then
-            b:SetIconTexture(def.iconPath)
+            b:SetIconTexture(def.icon, def.tint)
             b:SetQuality(D.RARITY[def.r].q)
             b.level:SetText(data.owned[id].lv)
             b.lock:Hide()
@@ -83,7 +84,7 @@ local function refreshCollect(kind, f)
     if nextNeed then
         f.gacha:SetText(string.format("뽑기 Lv.%d  |cffaaaaaa(%d/%d)|r", level, pulls, nextNeed))
     else
-        f.gacha:SetText(string.format("뽑기 Lv.%d  |cff59e659(최고)|r", level))
+        f.gacha:SetText(string.format("뽑기 Lv.%d  |cff73f266(최고)|r", level))
     end
     local tickets = ns.db.cur[cfg.ticket] or 0
     f.ticket:SetText(UI.CurText(cfg.ticket, tickets) .. "   " .. UI.CurText("gem", ns.db.cur.gem))
@@ -94,13 +95,13 @@ local function refreshCollect(kind, f)
     for i, def in ipairs(cfg.list) do
         local b = f.cells[i]
         local own = data.owned[def.id]
-        b:SetIconTexture(def.iconPath)
+        b:SetIconTexture(def.icon, def.tint)
         b:SetQuality(D.RARITY[def.r].q)
         if own then
             b:SetDim(false)
             b.level:SetText(own.lv)
             b.count:SetText(own.lv < D.COLLECT_MAX_LEVEL and (own.cnt .. "/" .. D.CollectNeed(own.lv)) or "MAX")
-            b.mark:SetText(ns.Collect:IsEquipped(kind, def.id) and "|cff59e659E|r" or "")
+            b.mark:SetText(ns.Collect:IsEquipped(kind, def.id) and "|cff73f266E|r" or "")
         else
             b:SetDim(true)
             b.level:SetText("")
@@ -161,16 +162,16 @@ local function registerCollect(kind)
             f.ticket:SetPoint("TOPRIGHT", -4, -26)
             f.ticket:SetJustifyH("RIGHT")
 
-            f.pull1 = UI.Button(f, 132, 26, "1회 (" .. D.CURRENCY[cfg.ticket].name .. " 1)", function() doPull(kind, 1, "ticket") end)
+            f.pull1 = UI.Button(f, 126, 26, "1회 (" .. D.CURRENCY[cfg.ticket].name .. " 1)", function() doPull(kind, 1, "ticket") end)
             f.pull1:SetPoint("TOPLEFT", 2, -52)
-            f.pull10 = UI.Button(f, 132, 26, "10회 (" .. D.CURRENCY[cfg.ticket].name .. " 10)", function() doPull(kind, 10, "ticket") end)
-            f.pull10:SetPoint("LEFT", f.pull1, "RIGHT", 6, 0)
-            f.pullGem = UI.Button(f, 150, 26, "10회 (보석 " .. (cfg.gem * 10) .. ")", function() doPull(kind, 10, "gem") end, "green")
-            f.pullGem:SetPoint("LEFT", f.pull10, "RIGHT", 6, 0)
+            f.pull10 = UI.Button(f, 126, 26, "10회 (" .. D.CURRENCY[cfg.ticket].name .. " 10)", function() doPull(kind, 10, "ticket") end)
+            f.pull10:SetPoint("LEFT", f.pull1, "RIGHT", 5, 0)
+            f.pullGem = UI.Button(f, 146, 26, "10회 (보석 " .. (cfg.gem * 10) .. ")", function() doPull(kind, 10, "gem") end, "green")
+            f.pullGem:SetPoint("LEFT", f.pull10, "RIGHT", 5, 0)
 
             -- 전체 목록
             f.cells = {}
-            local size, gap, perRow = 44, 3, 9
+            local size, gap, perRow = 42, 3, 9
             for i, def in ipairs(cfg.list) do
                 local col, row = (i - 1) % perRow, floor((i - 1) / perRow)
                 local b = UI.IconButton(f, size, function()
@@ -224,9 +225,9 @@ local function refreshRelics(f)
         row.icon:SetQuality(lv > 0 and 6 or nil)
         row.icon.level:SetText(lv > 0 and lv or "")
         if lv > 0 then
-            row.effect:SetText(D.STAT[def.stat].name .. " |cff59e659+" .. D.StatText(def.stat, def.val * lv) .. "|r")
+            row.effect:SetText(D.STAT[def.stat].name .. " |cff73f266+" .. D.StatText(def.stat, def.val * lv) .. "|r")
         else
-            row.effect:SetText("|cffaaaaaa미보유 · " .. D.STAT[def.stat].name .. " +" .. D.StatText(def.stat, def.val) .. "/Lv|r")
+            row.effect:SetText("|cffaaaaaa미보유 / " .. D.STAT[def.stat].name .. " +" .. D.StatText(def.stat, def.val) .. "|r")
         end
         if lv >= D.RELIC_MAX_LEVEL then
             row.btn:SetLabel("최고")
@@ -251,18 +252,18 @@ UI.RegisterPanel({
         f.rows = {}
         for i, def in ipairs(D.RELICS) do
             local col, rowIdx = (i - 1) % 2, floor((i - 1) / 2)
-            local x, y = 2 + col * 214, -20 - rowIdx * 50
+            local x, y = 2 + col * 204, -20 - rowIdx * 49
             local row = {}
             row.icon = UI.IconButton(f, 42)
             row.icon:SetPoint("TOPLEFT", x, y)
-            row.icon:SetIconTexture(def.iconPath)
+            row.icon:SetIconTexture(def.icon)
             UI.Tooltip(row.icon, function(tip)
-                UI.TipTitle(tip, def.name, 1, 0.5, 0)
+                UI.TipTitle(tip, def.name, 1, 0.55, 0.1)
                 UI.TipLine(tip, string.format("레벨당 %s +%s (최대 Lv.%d)", D.STAT[def.stat].name, D.StatText(def.stat, def.val), D.RELIC_MAX_LEVEL))
             end)
             row.name = UI.Text(f, 10, "", "OVERLAY", UI.C.gold)
             row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 5, -1)
-            row.name:SetWidth(160)
+            row.name:SetWidth(152)
             row.name:SetWordWrap(false)
             row.name:SetText(def.name)
             row.effect = UI.Text(f, 10, "", "OVERLAY")
@@ -273,7 +274,7 @@ UI.RegisterPanel({
                 end
             end, "green")
             row.btn:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 5, -27)
-            row.btn.label:SetFont(STANDARD_TEXT_FONT, 10, "")
+            UI.SetFontSize(row.btn.label, 10)
             f.rows[i] = row
         end
     end,

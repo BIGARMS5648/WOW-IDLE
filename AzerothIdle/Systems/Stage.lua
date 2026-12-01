@@ -11,7 +11,7 @@ local function mobSpec(s, zone)
     local m = U.Pick(zone.mobs)
     local hp, atk, def = F.MobStats(s, false)
     return {
-        name = m.name, d = m.d, h = m.h, ranged = m.ranged,
+        name = m.name, s = m.s, tint = m.tint, k = m.k, ranged = m.ranged,
         hp = hp * U.Rand(0.9, 1.1), atk = atk, def = def, aps = 0.6,
         gold = F.KillGold(s), xp = F.KillXP(s), key = true,
     }
@@ -22,12 +22,12 @@ local function bossSpec(s, info)
     local spec
     if info.sub == C.STAGES_PER_ZONE then
         local b = info.zone.boss
-        spec = { name = b.name, d = b.d, h = b.h }
+        spec = { name = b.name, s = b.s, tint = b.tint, k = b.k }
         hp = hp * 1.5
     else
         -- 중간 스테이지의 보스는 지역 몬스터의 정예 개체
         local m = info.zone.mobs[(s - 1) % #info.zone.mobs + 1]
-        spec = { name = "정예 " .. m.name, d = m.d, h = math.min(3.6, m.h * 1.45), elite = true }
+        spec = { name = "정예 " .. m.name, s = m.s, tint = m.tint, k = (m.k or 1) * 1.4, elite = true }
     end
     spec.hp, spec.atk, spec.def = hp, atk, def
     spec.aps = 0.8

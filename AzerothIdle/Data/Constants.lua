@@ -155,17 +155,17 @@ ns.C = {
     SPEED_UNLOCK = { 1, 11, 41 },  -- x1, x2, x3 배속 해금 스테이지
 }
 
--- 재화 정의
+-- 재화 정의 (icon: 아이콘 아틀라스의 이름)
 D.CURRENCY = {
-    gold        = { name = "골드", icon = "Interface\\Icons\\INV_Misc_Coin_01" },
-    gem         = { name = "보석", icon = "Interface\\Icons\\INV_Misc_Gem_Diamond_01" },
-    key         = { name = "열쇠", icon = "Interface\\Icons\\INV_Misc_Key_03" },
-    skillTicket = { name = "주문서", icon = "Interface\\Icons\\INV_Scroll_03" },
-    petTicket   = { name = "동료 계약서", icon = "Interface\\Icons\\INV_Scroll_05" },
-    mountTicket = { name = "고삐", icon = "Interface\\Icons\\Ability_Mount_RidingHorse" },
-    shard       = { name = "유물 조각", icon = "Interface\\Icons\\INV_Misc_Gem_Sapphire_02" },
-    ore         = { name = "광석", icon = "Interface\\Icons\\INV_Ore_Mithril_02" },
-    pick        = { name = "곡괭이", icon = "Interface\\Icons\\INV_Pick_02" },
-    speedup     = { name = "가속권(분)", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01" },
+    gold        = { name = "골드", icon = "I_GoldCoin" },
+    gem         = { name = "보석", icon = "I_Diamond" },
+    key         = { name = "열쇠", icon = "I_Key03" },
+    skillTicket = { name = "주문서", icon = "I_Scroll" },
+    petTicket   = { name = "동료 계약서", icon = "I_Scroll02" },
+    mountTicket = { name = "먹이", icon = "I_C_Meat" },
+    shard       = { name = "유물 조각", icon = "I_Crystal01" },
+    ore         = { name = "광석", icon = "I_Rock03" },
+    pick        = { name = "곡괭이", icon = "W_Axe001" },
+    speedup     = { name = "가속권(분)", icon = "I_Clock" },
 }
 D.CURRENCY_ORDER = { "gold", "gem", "key", "skillTicket", "petTicket", "mountTicket", "shard", "ore", "pick", "speedup" }

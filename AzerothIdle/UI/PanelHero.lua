@@ -33,11 +33,11 @@ local function showChoice(mode)
     local f = UI.GetPopup("choice", 420, 270, "", function(f)
         f.cards = {}
         for i = 1, 3 do
-            local card = UI.Panel(f, 128, 222, UI.C.panel2)
+            local card = UI.Panel(f, 128, 222, "panel_slot", 9)
             card.icon = UI.IconButton(card, 44)
             card.icon:SetPoint("TOP", 0, -8)
             card.icon:EnableMouse(false)
-            card.name = UI.Text(card, 13, "OUTLINE", "OVERLAY", UI.C.gold)
+            card.name = UI.Text(card, 13, "", "OVERLAY", UI.C.gold)
             card.name:SetPoint("TOP", 0, -56)
             card.name:SetJustifyH("CENTER")
             card.desc = UI.Text(card, 10, "", "OVERLAY")
@@ -69,7 +69,7 @@ local function showChoice(mode)
             card.pick.onClick = function()
                 if ns:Advance(opt.key) then
                     f:Hide()
-                    UI.Toast("|cffffd100" .. opt.name .. "|r(으)로 전직했습니다!")
+                    UI.Toast("|cffffd64a" .. opt.name .. "|r(으)로 전직했습니다!")
                     ns:Sound(SOUNDKIT.UI_EPICLOOT_TOAST)
                     UI.RefreshPanel("hero")
                 end
@@ -97,8 +97,8 @@ local function refresh(f)
         end
     end
     f.name:SetText(specName or class.name)
-    f.rank:SetText(string.format("Lv.%d · 전직 %d단계", hero.level, hero.rank))
-    f.power:SetText("전투력 |cffffd100" .. U.Num(s.power) .. "|r")
+    f.rank:SetText(string.format("Lv.%d / 전직 %d단계", hero.level, hero.rank))
+    f.power:SetText("전투력 |cffffd64a" .. U.Num(s.power) .. "|r")
 
     local rank, ready = ns:NextRank()
     if not rank then
@@ -106,8 +106,8 @@ local function refresh(f)
         f.advance:Hide()
     else
         local what = rank.name
-        if rank.bonus then what = what .. "\n|cff59e659" .. bonusText(rank.bonus) .. "|r" end
-        f.next:SetText(string.format("다음 전직 (Lv.%d)\n|cffffd100%s|r", rank.level, what))
+        if rank.bonus then what = what .. "\n|cff73f266" .. bonusText(rank.bonus) .. "|r" end
+        f.next:SetText(string.format("다음 전직 (Lv.%d)\n|cffffd64a%s|r", rank.level, what))
         f.advance:Show()
         f.advance:SetOn(ready)
         f.advance:SetLabel(ready and "전직하기" or ("레벨 " .. rank.level .. " 필요"))
@@ -137,7 +137,7 @@ UI.RegisterPanel({
         f.icon = UI.IconButton(f, 48)
         f.icon:SetPoint("TOPLEFT", 4, -4)
         f.icon:EnableMouse(false)
-        f.name = UI.Text(f, 14, "OUTLINE", "OVERLAY", UI.C.gold)
+        f.name = UI.Text(f, 14, "", "OVERLAY", UI.C.gold)
         f.name:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 8, -2)
         f.rank = UI.Text(f, 11, "", "OVERLAY", UI.C.dim)
         f.rank:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 8, -20)
@@ -146,14 +146,14 @@ UI.RegisterPanel({
 
         f.next = UI.Text(f, 11, "", "OVERLAY")
         f.next:SetPoint("TOPLEFT", 6, -64)
-        f.next:SetWidth(176)
+        f.next:SetWidth(172)
         f.advance = UI.Button(f, 170, 28, "전직하기", function()
             local rank, ready = ns:NextRank()
             if not rank or not ready then return end
             if rank.choose then
                 showChoice(rank.choose)
             elseif ns:Advance() then
-                UI.Toast("|cffffd100" .. rank.name .. "|r 전직 완료!")
+                UI.Toast("|cffffd64a" .. rank.name .. "|r 전직 완료!")
                 ns:Sound(SOUNDKIT.UI_EPICLOOT_TOAST)
                 refresh(f)
             end
@@ -161,21 +161,21 @@ UI.RegisterPanel({
         f.advance:SetPoint("TOPLEFT", 6, -150)
         f.skill = UI.Text(f, 10, "", "OVERLAY")
         f.skill:SetPoint("TOPLEFT", 6, -188)
-        f.skill:SetWidth(176)
+        f.skill:SetWidth(172)
 
         local sep = UI.Tex(f, "ARTWORK", UI.C.border[1], UI.C.border[2], UI.C.border[3], 0.6)
-        sep:SetPoint("TOPLEFT", 190, -2)
-        sep:SetSize(1, 268)
+        sep:SetPoint("TOPLEFT", 186, -2)
+        sep:SetSize(1, 258)
 
         f.rows = {}
         for i, key in ipairs(D.STAT_ORDER) do
             local col = (i - 1) % 2
             local row = math.floor((i - 1) / 2)
-            local x, y = 200 + col * 116, -4 - row * 26
+            local x, y = 196 + col * 106, -2 - row * 26
             local label = UI.Text(f, 10, "", "OVERLAY", UI.C.dim)
             label:SetPoint("TOPLEFT", x, y)
             label:SetText(D.STAT[key].name)
-            local value = UI.Text(f, 12, "OUTLINE", "OVERLAY")
+            local value = UI.Text(f, 12, "", "OVERLAY")
             value:SetPoint("TOPLEFT", x, y - 11)
             f.rows[i] = { value = value }
         end

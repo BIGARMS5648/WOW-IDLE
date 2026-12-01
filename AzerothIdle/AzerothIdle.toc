@@ -1,0 +1,42 @@
+## Interface: 16001
+## Title: |cffffd100아제로스 키우기|r
+## Title-enUS: |cffffd100Azeroth Idle|r
+## Notes: 월드 오브 워크래프트 테마의 싱글 플레이 방치형 RPG 미니게임. /아제 또는 /azi 로 열 수 있습니다.
+## Notes-enUS: A single-player idle RPG mini-game themed after World of Warcraft. Open with /azi.
+## Author: bigarms5648
+## Version: 1.0.0
+## SavedVariables: AzerothIdleDB
+## IconTexture: Interface\Icons\INV_Box_01
+## AddonCompartmentFunc: AzerothIdle_OnAddonCompartmentClick
+## Category: Minigames
+## Category-koKR: 미니게임
+
+Core\Init.lua
+Core\Util.lua
+
+Data\Constants.lua
+Data\Zones.lua
+Data\Items.lua
+Data\Collections.lua
+Data\Progress.lua
+
+Systems\Save.lua
+Systems\Stats.lua
+Systems\Gear.lua
+Systems\Battle.lua
+Systems\Stage.lua
+Systems\Collections.lua
+Systems\Growth.lua
+Systems\Challenge.lua
+Systems\Quests.lua
+Systems\Economy.lua
+
+UI\Widgets.lua
+UI\Scene.lua
+UI\Main.lua
+UI\Popups.lua
+UI\PanelHero.lua
+UI\PanelCollect.lua
+UI\PanelChallenge.lua
+UI\PanelMisc.lua
+UI\Minimap.lua
